@@ -7,6 +7,10 @@
 
 Choose a profile from the Windows system tray to change the time zone, home location, regional format, or any combination of the three. Each profile stores a Windows time zone ID, a country or region (GeoID), and a culture such as `en-SG`.
 
+## Download for Windows x64
+
+Download the Windows x64 ZIP from the latest release, extract the entire archive, and run `TimezoneSwitcher/timezoneswitcher.exe`. Click the tray icon to configure your profiles. [Download the latest release](https://github.com/artur-shaikhutdinov/Windows-Timezone-WinHomeLocation-Switcher/releases/latest)
+
 ## Switch time zone, home location and culture
 
 1. Click the tray icon to open settings. Add the Windows time zones you want in the tray.
@@ -17,10 +21,6 @@ Choose a profile from the Windows system tray to change the time zone, home loca
 For example, **Russian Standard Time** suggests GeoID `203` and `ru-RU`, **Singapore Standard Time** suggests `215` and `en-SG`, and **Tokyo Standard Time** suggests `122` and `ja-JP`. Home location and culture apply to the current Windows user. An already running application may need to be reopened to display the new formats.
 
 The default country comes from the territory of the primary IANA location for each Windows ID in Unicode CLDR 48. The suggested culture uses the likely language for that territory. If a zone spans several countries, choose the country and culture you want to use. [Windows zone mappings](https://github.com/unicode-org/cldr/blob/release-48/common/supplemental/windowsZones.xml) · [Likely subtags](https://github.com/unicode-org/cldr/blob/release-48/common/supplemental/likelySubtags.xml) · [Windows GeoIDs](https://learn.microsoft.com/windows/win32/intl/table-of-geographical-locations)
-
-## Original release
-
-The original installer switches time zones only. To build this version with regional profiles, use the development commands below. [Original releases](https://github.com/omarabuhussein/windows-timezone-switcher/releases)
 
 ## Demonstration
 
