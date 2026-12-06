@@ -1,6 +1,6 @@
 {
   "name": "timezoneswitcher",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Switch Windows time zone, home location and culture from the tray",
   "main": "main.js",
   "repository": "https://github.com/artur-shaikhutdinov/Windows-Timezone-WinHomeLocation-Switcher",
