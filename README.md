@@ -3,13 +3,13 @@
 </div>
 <br>
 
-# Windows Timezone Switcher
+# Windows Timezone & WinHomeLocation Switcher
 
 Choose a profile from the Windows system tray to change the time zone, home location, regional format, or any combination of the three. Each profile stores a Windows time zone ID, a country or region (GeoID), and a culture such as `en-SG`.
 
 ## Download for Windows x64
 
-Download the Windows x64 ZIP from the latest release, extract the entire archive, and run `TimezoneSwitcher/timezoneswitcher.exe`. Click the tray icon to configure your profiles. [Download the latest release](https://github.com/artur-shaikhutdinov/Windows-Timezone-WinHomeLocation-Switcher/releases/latest)
+Download the Windows x64 installer from the latest release and run it. Installation enables startup with Windows for the current user. Click the tray icon to configure your profiles and use the Startup checkbox to enable or disable startup. [Download the latest release](https://github.com/artur-shaikhutdinov/Windows-Timezone-WinHomeLocation-Switcher/releases/latest)
 
 ## Switch time zone, home location and culture
 
@@ -47,6 +47,4 @@ npm start
 
 ### Build the Windows installer
 
-```sh
-npm run dist
-```
+Package the Windows x64 application in a directory, then compile `installer/windows.nsi` using NSIS 3, defining `APP_DIR` as the absolute path to that directory. The installer writes startup and uninstall entries for the current Windows user.

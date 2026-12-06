@@ -12,6 +12,7 @@ function profileFor(timezone) {
 
 function formSettings() {
     return {
+        startAtLogin: $('#start-at-login').prop('checked'),
         changeTimezone: $('#change-timezone').prop('checked'),
         changeHomeLocation: $('#change-home-location').prop('checked'),
         changeCulture: $('#change-culture').prop('checked'),
@@ -93,6 +94,7 @@ ipcRenderer.on('settings-loaded', (event, settings, timezone, zones) => {
         }
     });
     zoneList.val(settings.profiles.map(profile => profile.timezone)).select2();
+    $('#start-at-login').prop('checked', settings.startAtLogin);
     $('#change-timezone').prop('checked', settings.changeTimezone);
     $('#change-home-location').prop('checked', settings.changeHomeLocation);
     $('#change-culture').prop('checked', settings.changeCulture);

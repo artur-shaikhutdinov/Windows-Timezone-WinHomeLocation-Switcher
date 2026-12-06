@@ -3,7 +3,7 @@
 <head>
     <meta http-equiv="content-type" content="text/html;charset=UTF-8" />
     <meta charset="utf-8" />
-    <title>Timezone Switcher</title>
+    <title>Timezone &amp; WinHomeLocation Switcher</title>
     <link href="assets/plugins/bootstrap.min.css" rel="stylesheet" type="text/css" />
     <link href="assets/plugins/bootstrap-select2/select2.css" rel="stylesheet" type="text/css" media="screen" />
     <link href="assets/plugins/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" media="screen" />
@@ -178,6 +178,12 @@
                 </table>
                 <datalist id="geoId-choices"></datalist>
                 <datalist id="culture-choices"></datalist>
+                <fieldset>
+                    <legend>Startup</legend>
+                    <div class="form-group">
+                        <label class="checkbox-inline"><input type="checkbox" id="start-at-login"> Start with Windows</label>
+                    </div>
+                </fieldset>
                 <button id="save-timezones" type="submit" disabled class="btn btn-info btn-sm">Save</button>
                 <span id="settings-status" role="status"></span>
             </form>
