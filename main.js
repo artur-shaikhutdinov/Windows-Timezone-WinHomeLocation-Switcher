@@ -2,6 +2,10 @@ const { app, Menu, Tray, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('path');
 const url = require('url');
 const storage = require('electron-json-storage');
+const { execFile } = require('child_process');
+
+const startupKey = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
+const startupName = 'TimezoneWinHomeLocationSwitcher';
 
 const { readSettings, settingsError } = require('./profiles');
 const { getTimezone, getTimezones, getRegionalChoices, applyProfile } = require('./windows');
@@ -25,7 +29,10 @@ app.on('ready', () => {
 });
 
 ipcMain.on('load-settings', event => {
-    getTimezones(zones => event.sender.send('settings-loaded', settings, currentTimezone, zones));
+    execFile('reg.exe', ['query', startupKey, '/v', startupName], error => {
+        getTimezones(zones => event.sender.send('settings-loaded',
+            Object.assign({}, settings, { startAtLogin: !error }), currentTimezone, zones));
+    });
 });
 
 ipcMain.on('load-regional-choices', event => {
@@ -35,13 +42,26 @@ ipcMain.on('load-regional-choices', event => {
 ipcMain.on('save-settings', (event, draft) => {
     const problem = settingsError(draft);
     if (problem) return event.sender.send('settings-saved', problem);
-    storage.set('selected_timezones', draft, error => {
-        if (!error) {
-            settings = draft;
-            updateTrayMenu();
-        }
-        event.sender.send('settings-saved', error ? error.message : '');
+    const args = draft.startAtLogin
+        ? ['add', startupKey, '/v', startupName, '/t', 'REG_SZ', '/d', '"' + process.execPath + '" --autostart', '/f']
+        : ['delete', startupKey, '/v', startupName, '/f'];
+    execFile('reg.exe', ['query', startupKey, '/v', startupName], queryError => {
+        if (!draft.startAtLogin && queryError) return saveProfiles();
+        execFile('reg.exe', args, error => {
+            if (error) return event.sender.send('settings-saved', 'Could not update Windows startup: ' + error.message);
+            saveProfiles();
+        });
     });
+
+    function saveProfiles() {
+        storage.set('selected_timezones', draft, error => {
+            if (!error) {
+                settings = draft;
+                updateTrayMenu();
+            }
+            event.sender.send('settings-saved', error ? error.message : '');
+        });
+    }
 });
 
 /**
@@ -54,6 +74,8 @@ function createMainWindow() {
         height: 600,
         minWidth: 800,
         minHeight: 600,
+        show: process.argv.indexOf('--autostart') === -1,
+        title: 'Timezone & WinHomeLocation Switcher',
         icon: __dirname + '/assets/img/app_icon.ico'
     });
 
@@ -92,7 +114,7 @@ function createTrayIcon() {
         mainWindow.isVisible() ? mainWindow.hide() : mainWindow.show()
     });
 
-    tray.setToolTip('Timezone Switcher');
+    tray.setToolTip('Timezone & WinHomeLocation Switcher');
     updateTrayMenu();
 }
 
