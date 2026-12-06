@@ -1,15 +1,47 @@
-const {app, Menu, Tray, BrowserWindow} = require('electron');
+const { app, Menu, Tray, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('path');
 const url = require('url');
 const storage = require('electron-json-storage');
 
-var spawn = require('child_process').spawn;
-var tray, mainWindow = null;
+const { readSettings, settingsError } = require('./profiles');
+const { getTimezone, getTimezones, getRegionalChoices, applyProfile } = require('./windows');
 
+let tray, mainWindow, settings, currentTimezone;
+let switching = false;
 
 app.on('ready', () => {
-    createMainWindow();
-    createTrayIcon();
+    storage.get('selected_timezones', (error, data) => {
+        if (error) {
+            dialog.showErrorBox('Could not load settings', error.message);
+            return app.quit();
+        }
+        settings = readSettings(data);
+        getTimezone(timezone => {
+            currentTimezone = timezone;
+            createMainWindow();
+            createTrayIcon();
+        });
+    });
+});
+
+ipcMain.on('load-settings', event => {
+    getTimezones(zones => event.sender.send('settings-loaded', settings, currentTimezone, zones));
+});
+
+ipcMain.on('load-regional-choices', event => {
+    getRegionalChoices(choices => event.sender.send('regional-choices', choices));
+});
+
+ipcMain.on('save-settings', (event, draft) => {
+    const problem = settingsError(draft);
+    if (problem) return event.sender.send('settings-saved', problem);
+    storage.set('selected_timezones', draft, error => {
+        if (!error) {
+            settings = draft;
+            updateTrayMenu();
+        }
+        event.sender.send('settings-saved', error ? error.message : '');
+    });
 });
 
 /**
@@ -60,51 +92,41 @@ function createTrayIcon() {
         mainWindow.isVisible() ? mainWindow.hide() : mainWindow.show()
     });
 
-    // Fetches the user selected timzones and builds the tray icon menu with
-    // user timezones
-    storage.get('selected_timezones', function(error, data) {
-        // Gets current timezone
-        var response = spawn('cmd.exe', ['/c', 'tzutil', '/g']);
-        // Build tray icon menu items
-        response.stdout.on('data', function(currentTimezone) {
-            var menus = [];
-            for(i=0; i<data.length; i++) {
-                var checked = false;
-                if (currentTimezone == data[i]) {
-                    checked = true;
-                }
+    tray.setToolTip('Timezone Switcher');
+    updateTrayMenu();
+}
 
-                menus.push({label: data[i], type: 'radio', checked : checked, click: changeTimeZone});
-            }
+function updateTrayMenu() {
+    const enabled = !switching && (settings.changeTimezone || settings.changeHomeLocation || settings.changeCulture);
+    const menus = settings.profiles.map(profile => ({
+        label: profile.timezone,
+        type: settings.changeTimezone ? 'checkbox' : 'normal',
+        checked: settings.changeTimezone && currentTimezone === profile.timezone,
+        enabled: enabled,
+        click: () => switchTo(profile)
+    }));
+    if (menus.length) menus.push({ type: 'separator' });
+    menus.push({ label: 'Exit', click: () => {
+        app.isQuiting = true;
+        app.quit();
+    } });
+    tray.setContextMenu(Menu.buildFromTemplate(menus));
+}
 
-            menus.push({ label: 'Exit', type : 'separator'});
-
-            // Adds exit menu item that allow closing the application from try icon
-            menus.push({ label: 'Exit', click:  function(){
-                app.isQuiting = true;
-                app.quit();
-            }
-            });
-
-            const contextMenu = Menu.buildFromTemplate(menus);
-
-            tray.setToolTip('Timezone Switcher');
-            tray.setContextMenu(contextMenu);
-        });
+function switchTo(profile) {
+    if (switching) return;
+    switching = true;
+    updateTrayMenu();
+    applyProfile(profile, settings, (error, applied) => {
+        if (applied.indexOf('Time zone') !== -1) {
+            currentTimezone = profile.timezone;
+            mainWindow.webContents.send('timezone-changed', currentTimezone);
+        }
+        switching = false;
+        updateTrayMenu();
+        if (error) {
+            const progress = applied.length ? 'Applied: ' + applied.join(', ') + '.\n' : '';
+            dialog.showErrorBox(profile.timezone, progress + error.message);
+        }
     });
 }
-
-/**
- * Changes (Windows OS) Timezone when the user clicks on
- * any timezone from tray icon timezones list using windows
- * command line utility tzutil.
- *
- * @param menuItem
- *   Contains menuItem.label which is passed to tzutil to change the timezone
- * @param browserWindow
- * @param event
- */
-function changeTimeZone(menuItem, browserWindow, event) {
-    spawn('cmd.exe', ['/c', 'tzutil', '/s', menuItem.label]);
-}
-

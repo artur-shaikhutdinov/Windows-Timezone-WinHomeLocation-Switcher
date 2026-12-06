@@ -1,12 +1,9 @@
 {
   "name": "timezoneswitcher",
   "version": "1.0.0",
-  "description": "Windows OS easy timezone switcher",
+  "description": "Switch Windows time zone, home location and culture from the tray",
   "main": "main.js",
-  "scripts": {
-    "start": "electron ."
-  },
-  "repository": "https://github.com/omarabuhussein/windows-timezone-switcher",
+  "repository": "https://github.com/artur-shaikhutdinov/Windows-Timezone-WinHomeLocation-Switcher",
   "author": "Omar abu hussein  <opetmar91@gmail.com>",
   "license": "GNU GPLv3",
   "devDependencies": {
@@ -24,6 +21,7 @@
     }
   },
   "scripts": {
+    "start": "electron .",
     "pack": "build --dir",
     "dist": "build"
   }
