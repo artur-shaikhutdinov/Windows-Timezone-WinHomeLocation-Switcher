@@ -1,0 +1,1 @@
+38bc16c46803133dc1558e8e568d0b5bac49c3b21749c83ff44ab377f17936ca  TimezoneSwitcher-1.1.0-Windows-x64.zip
