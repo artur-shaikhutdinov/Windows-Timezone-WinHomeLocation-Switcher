@@ -24,12 +24,18 @@
 
     <div class="page-content-wrapper">
         <div class="content">
-            <div class="container-fluid">
+            <form id="settings-form" class="container-fluid">
                 <br>
-                <div class="alert alert-info">Your current Time Zone is : <b id="current-timezone"></b></div>
-                <p>
-                    Add timezones to the tray icon timezones list for easy timezone switch then click Save :
-                </p>
+                <div class="alert alert-info">Current Windows time zone <b id="current-timezone"></b></div>
+                <fieldset>
+                    <legend>Apply when switching from the tray</legend>
+                    <div class="form-group">
+                        <label class="checkbox-inline"><input type="checkbox" id="change-timezone"> Time zone</label>
+                        <label class="checkbox-inline"><input type="checkbox" id="change-home-location"> Home location (region)</label>
+                        <label class="checkbox-inline"><input type="checkbox" id="change-culture"> Culture (regional format)</label>
+                    </div>
+                </fieldset>
+                <label for="timezones-list">Time zones in the tray</label>
                 <div class="form-group">
                     <select id="timezones-list" class="full-width" multiple>
                         <option value="UTC-11">UTC-11</option>
@@ -164,17 +170,23 @@
                         <option value="Line Islands Standard Time">Line Islands Standard Time</option>
                     </select>
                 </div>
-                <br>
-                <div>
-                    <button id="save-timezones" class="btn btn-info btn-sm pull-right">Save</button>
-                </div>
-            </div>
+                <table id="regional-profiles" class="table" style="display: none">
+                    <thead>
+                        <tr><th>Time zone</th><th class="geo-id">Region (GeoID)</th><th class="culture">Culture</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <datalist id="geoId-choices"></datalist>
+                <datalist id="culture-choices"></datalist>
+                <button id="save-timezones" type="submit" disabled class="btn btn-info btn-sm">Save</button>
+                <span id="settings-status" role="status"></span>
+            </form>
         </div>
 
         <div class="container-fluid container-fixed-lg footer">
             <div class="copyright sm-text-center">
                 <p class="small no-margin pull-left sm-pull-reset">
-                    <span class="font-montserrat">Built by : <a href="https://github.com/omarabuhussein">Omar Abu Husssein</a></span>
+                    <span class="font-montserrat">Built by: <a href="https://github.com/artur-shaikhutdinov">Artur Shaikhutdinov</a></span>
                 </p>
                 <div class="clearfix"></div>
             </div>

@@ -3,57 +3,50 @@
 </div>
 <br>
 
-## Intro
+# Windows Timezone Switcher
 
-IF you are using Windows OS and you are changing your timezone frequently then doing 
-it is a bit annoying, you will you have to go each time to data and time settings and search
-for the timezone you want from a big list then hit save.
+Choose a profile from the Windows system tray to change the time zone, home location, regional format, or any combination of the three. Each profile stores a Windows time zone ID, a country or region (GeoID), and a culture such as `en-SG`.
 
-This app make this process easier by allowing you to add the list of timezones you usally switch between
-to the app tray menu, and with a single quick you can easily switch between any timezone.
+## Switch time zone, home location and culture
 
-This app is only tested on windows 10 home edition.
+1. Click the tray icon to open settings. Add the Windows time zones you want in the tray.
+2. Check any combination of **Time zone**, **Home location (region)** and **Culture (regional format)**. Only **Time zone** is enabled initially, including when upgrading an existing list.
+3. Review the suggested GeoID and culture for each zone. You can choose a different country or culture from the Windows suggestions, or enter the value directly. For UTC, fixed offsets and unrecognized zones, fill in the fields you enabled.
+4. Click **Save**, then right-click the tray icon and pick a zone to apply its settings. Clearing all three checkboxes disables switching.
 
-## Download links
+For example, **Russian Standard Time** suggests GeoID `203` and `ru-RU`, **Singapore Standard Time** suggests `215` and `en-SG`, and **Tokyo Standard Time** suggests `122` and `ja-JP`. Home location and culture apply to the current Windows user. An already running application may need to be reopened to display the new formats.
 
-You will always find the latest release at this URL : https://github.com/omarabuhussein/windows-timezone-switcher/releases
+The default country comes from the territory of the primary IANA location for each Windows ID in Unicode CLDR 48. The suggested culture uses the likely language for that territory. If a zone spans several countries, choose the country and culture you want to use. [Windows zone mappings](https://github.com/unicode-org/cldr/blob/release-48/common/supplemental/windowsZones.xml) · [Likely subtags](https://github.com/unicode-org/cldr/blob/release-48/common/supplemental/likelySubtags.xml) · [Windows GeoIDs](https://learn.microsoft.com/windows/win32/intl/table-of-geographical-locations)
 
+## Original release
+
+The original installer switches time zones only. To build this version with regional profiles, use the development commands below. [Original releases](https://github.com/omarabuhussein/windows-timezone-switcher/releases)
 
 ## Demonstration
 
-![42](https://cloud.githubusercontent.com/assets/6275540/24081553/c0ad9e9e-0cbe-11e7-86fb-bf18585843df.gif)
+![Settings window with all three switches enabled and editable regional profiles for Singapore and Tokyo](docs/regional-profiles.png)
 
-## Development notes
+With these settings, choosing **Tokyo Standard Time** from the tray sets the home location to Japan (GeoID `122`) and the regional format to `ja-JP` along with the time zone.
 
-- This app is created using [Electron platform](https://electron.atom.io/).
-- It use [Electron json storage](https://github.com/jviotti/electron-json-storage) to store user data.
-- It use [Electron builder](https://github.com/electron-userland/electron-builder) to generate windows installers
-- It use [Tzutil](https://technet.microsoft.com/en-us/library/hh875624(v=ws.11).aspx) command line tool to control timezones
+The original animation shows how to select a time zone from the tray.
 
-### For local development
+![Selecting a time zone from the tray menu](https://cloud.githubusercontent.com/assets/6275540/24081553/c0ad9e9e-0cbe-11e7-86fb-bf18585843df.gif)
 
-```javascript
-git clone https://github.com/omarabuhussein/windows-timezone-switcher.git 
-```
+## Development
 
-```javascript
-cd windows-timezone-switcher/
-```
+The Electron app stores profiles with `electron-json-storage`. On Windows it runs `tzutil` for the time zone and the PowerShell cmdlets `Set-WinHomeLocation` and `Set-Culture` for the current user.
 
-```javascript
+### Run on Windows
+
+```sh
+git clone https://github.com/artur-shaikhutdinov/Windows-Timezone-WinHomeLocation-Switcher.git
+cd Windows-Timezone-WinHomeLocation-Switcher
 npm install
-```
-To run the app : 
-
-```javascript
 npm start
 ```
 
-### To generate windows installer
+### Build the Windows installer
 
-```javascript
+```sh
 npm run dist
 ```
-
-
-
