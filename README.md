@@ -24,9 +24,9 @@ The default country comes from the territory of the primary IANA location for ea
 
 ## Demonstration
 
-![Settings window with all three switches enabled and editable regional profiles for Singapore and Tokyo](docs/regional-profiles.png)
+![Settings with regional profiles for Singapore and Tokyo and Windows startup enabled](docs/regional-profiles.png)
 
-With these settings, choosing **Tokyo Standard Time** from the tray sets the home location to Japan (GeoID `122`) and the regional format to `ja-JP` along with the time zone.
+With these settings, choosing **Tokyo Standard Time** from the tray sets the home location to Japan (GeoID `122`) and the regional format to `ja-JP` along with the time zone. The Startup option is enabled for the current Windows user.
 
 The original animation shows how to select a time zone from the tray.
 
